@@ -37,24 +37,18 @@ from obfuscation import make_mask, add_noise, deobfuscate
 from har_features import amplitude_features, ratio_features, windows
 from plot_har import make_figure
 
-SUBCARRIER_SPACING = 78.125e3
-BANDWIDTH = 80e6
-CARRIER = 5.785e9
-CLASSES = ['E', 'S', 'W', 'R']
+import dataset_config as DS
+from dataset_config import CLASSES, BANDWIDTH, CARRIER, SUBCARRIER_SPACING
 
 
 def recording_names():
-    names = {}
-    for c in CLASSES:
-        for i in range(1, 5):
-            names[(c, i)] = f'{c}{i}' if c == 'E' else f'{c}{i}_P1'
-    return names
+    return dict(DS.RECORDINGS)
 
 
 def load(name, skip, max_packets, sc_step):
-    H = np.load(os.path.join('npy', name + '.npy'))
-    counts = np.load(os.path.join('npy', name + '_antcount.npy'))
-    valid = np.load(os.path.join('npy', 'valid_subcarriers.npy'))
+    H = np.load(os.path.join(DS.NPY_DIR, name + '.npy'))
+    counts = np.load(os.path.join(DS.NPY_DIR, name + '_antcount.npy'))
+    valid = np.load(os.path.join(DS.NPY_DIR, 'valid_subcarriers.npy'))
     idx = np.flatnonzero(valid)[::sc_step]
     H = H[counts == counts.max()][skip:skip + max_packets][:, :, idx]
     freqs = (idx - valid.size // 2) * SUBCARRIER_SPACING
@@ -78,9 +72,10 @@ def cfg_name(cfg):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--snr', type=float, default=20.0)
+    DS.add_args(ap)
     ap.add_argument('--skip', type=int, default=300)
     ap.add_argument('--max-packets', type=int, default=12000)
-    ap.add_argument('--sc-step', type=int, default=4, help='keep every n-th subcarrier')
+    ap.add_argument('--sc-step', type=int, default=DS.SC_STEP_HAR, help='keep every n-th subcarrier')
     ap.add_argument('--win', type=int, default=256)
     ap.add_argument('--hop', type=int, default=128)
     ap.add_argument('--kinds', nargs='+', default=['sinusoidal', 'reflection'])
@@ -92,6 +87,7 @@ def main():
     ap.add_argument('--tag', default='', help='suffix for output file names')
     ap.add_argument('--trees', type=int, default=200)
     args = ap.parse_args()
+    args.tag = DS.TAG + args.tag
     os.makedirs('results', exist_ok=True)
 
     names = recording_names()
@@ -135,9 +131,7 @@ def main():
         return accuracy_score(y, p), f1_score(y, p, average='macro')
 
     rows = []
-    for fold in range(1, 5):
-        test = [(c, fold) for c in CLASSES]
-        train = [(c, i) for c in CLASSES for i in range(1, 5) if i != fold]
+    for fold, test, train in DS.folds():
         m_amp = fit('clean_amp', train)
         m_ratio = fit('clean_ratio', train)
         base_acc, base_f1 = score(m_amp, 'clean_amp', test)

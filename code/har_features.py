@@ -12,7 +12,7 @@ Two feature families:
 """
 import numpy as np
 
-PACKET_INTERVAL = 7.5e-3                      # s, dataset description
+from dataset_config import PACKET_INTERVAL     # s, 7.5 ms (ax) or 6 ms (ac)
 BAND_EDGES_HZ = [0.3, 1, 2, 4, 8, 16, 32, 66]
 
 

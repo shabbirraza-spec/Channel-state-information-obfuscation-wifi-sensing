@@ -48,6 +48,7 @@ from sklearn.metrics import accuracy_score, f1_score
 from obfuscation import add_noise, make_mask
 from har_features import amplitude_features, ratio_features, windows
 from run_har_experiment import load, recording_names, featurize, CLASSES, BANDWIDTH, CARRIER
+import dataset_config as DS
 
 SERIES = [
     ('attacker_naive',         'Attacker (naive)',               '#f4a582'),
@@ -92,9 +93,10 @@ def legit_recover(Y, o):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--snr', type=float, default=20.0)
+    DS.add_args(ap)
     ap.add_argument('--skip', type=int, default=300)
     ap.add_argument('--max-packets', type=int, default=12000)
-    ap.add_argument('--sc-step', type=int, default=2,
+    ap.add_argument('--sc-step', type=int, default=DS.SC_STEP_MIMO,
                     help='keep every n-th subcarrier; adjacent kept ones form a pair')
     ap.add_argument('--win', type=int, default=256)
     ap.add_argument('--hop', type=int, default=128)
@@ -166,9 +168,7 @@ def main():
         return accuracy_score(y, p), f1_score(y, p, average='macro')
 
     rows = []
-    for fold in range(1, 5):
-        test = [(c, fold) for c in CLASSES]
-        train = [(c, i) for c in CLASSES for i in range(1, 5) if i != fold]
+    for fold, test, train in DS.folds():
         m_amp, m_ratio = fit('clean_amp', train), fit('clean_ratio', train)
         acc, f1 = score(m_amp, 'clean_amp', test)
         rows.append(dict(fold=fold, mask='none', metric='clean', acc=acc, f1=f1))
@@ -185,7 +185,7 @@ def main():
                 rows.append(dict(fold=fold, mask=design, metric=metric, acc=a, f1=f))
         print(f'fold {fold} done')
 
-    with open('results/mimo_results.csv', 'w', newline='') as fh:
+    with open(f'results/mimo_results{DS.TAG}.csv', 'w', newline='') as fh:
         w = csv.DictWriter(fh, fieldnames=['fold', 'mask', 'metric', 'acc', 'f1'])
         w.writeheader()
         w.writerows(rows)
@@ -226,7 +226,7 @@ def main():
     ax.set_title(f'Two-antenna secret precoding, SNR {args.snr:g} dB', fontsize=11)
     ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.17), ncol=3, fontsize=8, frameon=False)
     plt.tight_layout()
-    plt.savefig('results/fig5_mimo_countermeasure.png', dpi=200, bbox_inches='tight')
+    plt.savefig(f'results/fig5_mimo_countermeasure{DS.TAG}.png', dpi=200, bbox_inches='tight')
     plt.close(fig)
 
     # ---- Fig. 6: conditioning of the 2x2 system (complementary CDF) ----
@@ -246,9 +246,9 @@ def main():
     ax.grid(alpha=0.25, which='both')
     ax.legend(frameon=False)
     plt.tight_layout()
-    plt.savefig('results/fig6_precoder_conditioning.png', dpi=200, bbox_inches='tight')
+    plt.savefig(f'results/fig6_precoder_conditioning{DS.TAG}.png', dpi=200, bbox_inches='tight')
     plt.close(fig)
-    print('\nsaved results/mimo_results.csv, fig5_mimo_countermeasure.png, fig6_precoder_conditioning.png')
+    print(f'\nsaved results/mimo_results{DS.TAG}.csv, fig5_mimo_countermeasure{DS.TAG}.png, fig6_precoder_conditioning{DS.TAG}.png')
 
 
 if __name__ == '__main__':
