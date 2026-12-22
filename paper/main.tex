@@ -3,10 +3,10 @@
 %  the notch effect, adaptive and multi-antenna attacks, and a two-antenna
 %  secret-precoding countermeasure
 %
-%  Target: IEEE Transactions on Information Forensics and Security (T-IFS),
-%  traditional (non-open-access) submission: no publication fee as long as the
-%  final paper is at most 10 pages (overlength pages are charged).
-%  This file uses IEEEtran (built into Overleaf), which is the T-IFS format.
+%  Target: IEEE Internet of Things Journal, traditional (non-open-access)
+%  submission: no publication fee as long as the final paper is at most
+%  8 pages including biographies (USD 175 per extra page).
+%  This file uses IEEEtran (built into Overleaf), the journal's format.
 %
 %  Lines marked  % TODO  need your check before submission.
 % ============================================================================
@@ -39,15 +39,15 @@ The Notch Effect, Adaptive and Multi-Antenna Attacks, and a Two-Antenna Counterm
 
 \author{Shabbir~Raza
 \thanks{S. Raza is with \todo{affiliation}, e-mail: \todo{e-mail}.}%
-\thanks{This work used the public IEEE 802.11ax CSI dataset of Meneghello \emph{et al.}~\cite{dataset_ax}.}}
+\thanks{This work used the public IEEE 802.11ax and 802.11ac CSI datasets of Meneghello \emph{et al.}~\cite{dataset_ax,dataset_ac}.}}
 
-\markboth{IEEE Transactions on Information Forensics and Security}{Raza: Transmitter-Side CSI Obfuscation for Privacy-Preserving Wi-Fi Sensing}
+\markboth{IEEE Internet of Things Journal}{Raza: Transmitter-Side CSI Obfuscation for Privacy-Preserving Wi-Fi Sensing}
 
 \maketitle
 
 % ----------------------------------------------------------------------------
 \begin{abstract}
-Wi-Fi sensing turns channel state information (CSI) into information about people, which also lets any eavesdropper with a Wi-Fi card monitor them. Transmitter-side obfuscation counters this by multiplying the transmitted signal with a secret frequency- and time-varying mask that only legitimate receivers can remove. This paper analyzes the method on public IEEE~802.11ax CSI (80~MHz, 996 subcarriers, four receive antennas) with an activity-recognition task. We first derive the \emph{notch effect}: division-based de-obfuscation amplifies noise by $1/|O|^2$, where $|O|$ is the mask amplitude, which bounds the error by $1/(\rho O_{\min}^2)$ at signal-to-noise ratio $\rho$. Measured errors follow this law over a 20~dB range, and constraining the mask amplitude to $O_{\min}=0.3$ improves de-obfuscation by up to 1.8~dB at a 0.2~dB privacy cost. We then show two attacks. Slowly varying masks reduce a naive attacker from 96\% to 73--79\% accuracy, but an attacker retrained on obfuscated CSI recovers 88--94\%. A receiver with two or more antennas cancels any single-stream mask exactly through the CSI ratio and keeps 89--90\% for every mask. Fast-varying masks push the naive attacker to chance (27--33\%), and a legitimate receiver retrained on de-obfuscated CSI keeps 94--96\%. Finally, we propose two-antenna secret precoding with orthogonal codes recovered on pairs of adjacent subcarriers, which is immune to per-packet phase offsets, and we prove that random codes have infinite mean noise amplification with a closed-form tail. Combined with a fast mask, the countermeasure holds non-adaptive attackers to 25\% (amplitude) and 45\% (CSI ratio) while legitimate sensing reaches 94.1\%. Attackers retrained on labelled obfuscated data still reach 66--81\%, which we identify as the main open limit.
+Wi-Fi sensing turns channel state information (CSI) into information about people, which also lets any eavesdropper with a Wi-Fi card monitor them. Transmitter-side obfuscation counters this by multiplying the transmitted signal with a secret frequency- and time-varying mask that only legitimate receivers can remove. This paper analyzes the method on public IEEE~802.11ax and 802.11ac CSI (80~MHz, four receive antennas) with an activity-recognition task, including tests on a day not seen in training. We first derive the \emph{notch effect}: division-based de-obfuscation amplifies noise by $1/|O|^2$, where $|O|$ is the mask amplitude, which bounds the error by $1/(\rho O_{\min}^2)$ at signal-to-noise ratio $\rho$. Measured errors follow this law over a 20~dB range, and constraining the mask amplitude to $O_{\min}=0.3$ improves de-obfuscation by up to 1.8~dB at a 0.2~dB privacy cost. We then show two attacks. Slowly varying masks reduce a naive attacker from 96\% to 73--79\% accuracy, but an attacker retrained on obfuscated CSI recovers 88--94\%. A receiver with two or more antennas cancels any single-stream mask exactly through the CSI ratio and keeps 89--90\% for every mask. Fast-varying masks push the naive attacker to chance (27--33\%), and a legitimate receiver retrained on de-obfuscated CSI keeps 94--96\%. Finally, we propose two-antenna secret precoding with orthogonal codes recovered on pairs of adjacent subcarriers, which is immune to per-packet phase offsets, and we prove that random codes have infinite mean noise amplification with a closed-form tail. Combined with a fast mask, the countermeasure holds non-adaptive attackers to 25\% (amplitude) and 45\% (CSI ratio) while legitimate sensing reaches 94.1\%. On 802.11ac, tested on a day not seen in training, the countermeasure holds every attacker, including those retrained on obfuscated amplitude and CSI ratios, to 25--47\% while the legitimate receiver stays within 1.7 points of clean (77.2\% against 78.9\%). Attackers retrained on labelled obfuscated data from the same day remain the main open limit. \todo{add one sentence on the CNN attacker.}
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -62,14 +62,14 @@ Wi-Fi sensing, channel state information, privacy, obfuscation, IEEE 802.11ax, I
 
 The same capability is a privacy threat. CSI can be extracted from any frame on the air with commodity hardware and open tools~\cite{axcsi}, and an eavesdropper does not need to join the network. Defences must therefore act on the signal itself. Transmitter-side obfuscation multiplies the transmitted frame, subcarrier by subcarrier, with a secret mask that changes over time~\cite{cominelli2020csi,alghisi2025eyes}. Unauthorized receivers see a distorted channel, while legitimate receivers that share the mask remove it and restore sensing. Our previous work showed experimentally that this de-obfuscation restores device-free localization accuracy~\cite{alghisi2025eyes,raza2026thesis}, but it also found that some masks make de-obfuscation fail. That study did not explain why, and it did not test attackers that adapt to the defence.
 
-This paper answers three questions. When does de-obfuscation fail, and how should masks be designed to avoid it? How much privacy does obfuscation provide against attackers that adapt or that use several antennas? Can the defence be extended to resist those attackers? We use public IEEE~802.11ax CSI~\cite{dataset_ax,meneghello2023toward} with an activity-recognition task, and every attacker is evaluated without data leakage across recordings.
+This paper answers three questions. When does de-obfuscation fail, and how should masks be designed to avoid it? How much privacy does obfuscation provide against attackers that adapt or that use several antennas? Can the defence be extended to resist those attackers? We use public IEEE~802.11ax and 802.11ac CSI~\cite{dataset_ax,dataset_ac} with an activity-recognition task, evaluate every attacker without data leakage across recordings, and on 802.11ac test on a day not seen in training.
 
 \textbf{Contributions.}
 \begin{itemize}
 \item We derive the error of division-based and LMMSE de-obfuscation and explain the \emph{notch effect}: the error grows as $1/|O|^2$ where the mask amplitude $|O|$ is small (Proposition~\ref{prop:notch}). Real 802.11ax CSI follows the law over a 20~dB range. A minimum-amplitude constraint $O_{\min}$ bounds the error with almost no privacy cost.
 \item We show that LMMSE de-obfuscation, although optimal for channel estimation, introduces a time-varying gain that harms sensing when the mask changes quickly (Remark~\ref{rem:lmmse}).
 \item We prove that any single-stream transmitter-side mask cancels exactly in the CSI ratio between two receive antennas (Proposition~\ref{prop:ratio}). We confirm on real data that a ratio-based attacker keeps 89--90\% accuracy for every mask, and that attackers retrained on obfuscated CSI recover most of the accuracy lost by slow masks.
-\item We propose two-antenna secret precoding with orthogonal codes, recovered on pairs of adjacent subcarriers so that per-packet phase offsets cancel. We prove that random codes have infinite mean noise amplification and derive its tail distribution (Proposition~\ref{prop:random}), which matches simulation exactly. Combined with a fast mask, the countermeasure brings non-adaptive attackers close to chance while legitimate sensing stays within 2.4 points of the clean case.
+\item We propose two-antenna secret precoding with orthogonal codes, recovered on pairs of adjacent subcarriers so that per-packet phase offsets cancel. We prove that random codes have infinite mean noise amplification and derive its tail distribution (Proposition~\ref{prop:random}), which matches simulation exactly. Combined with a fast mask, the countermeasure brings non-adaptive attackers close to chance while legitimate sensing stays within 2.4 points of the clean case; on 802.11ac across days it also holds retrained attackers to 25--47\%.
 \end{itemize}
 
 The rest of the paper is organized as follows. Section~\ref{sec:related} reviews related work. Section~\ref{sec:model} defines the system and threat models. Section~\ref{sec:deobf} analyzes de-obfuscation, Section~\ref{sec:attacks} the attacks, and Section~\ref{sec:counter} the countermeasure. Sections~\ref{sec:setup} and~\ref{sec:results} present the experimental setup and results. Section~\ref{sec:discussion} discusses limitations, and Section~\ref{sec:conclusion} concludes.
@@ -295,40 +295,45 @@ By~\eqref{eq:ccdf}, 20.5\% of the subcarrier pairs amplify the noise by more tha
 \section{Experimental Setup}
 \label{sec:setup}
 
-\subsection{Dataset}
-We use the public IEEE~802.11ax CSI dataset of Meneghello \emph{et al.}~\cite{dataset_ax,meneghello2023toward}, collected with AX-CSI~\cite{axcsi} on ASUS RT-AX86U routers (Table~\ref{tab:dataset}). A single person performs four activities in a corridor: empty room (E), standing still (S), walking (W) and running (R). Each activity has four recordings of about two minutes. Each frame reports one spatial stream on four receive antennas and 1024 subcarriers, of which 996 carry data. More than 99.9\% of the frames report all four antennas; we discard the others.
+\subsection{Datasets}
+We use two public CSI datasets by Meneghello \emph{et al.} (Table~\ref{tab:dataset}). \emph{802.11ax}~\cite{dataset_ax,meneghello2023toward}: AX-CSI~\cite{axcsi} on ASUS RT-AX86U routers, one person in a corridor, four activities, empty room (E), standing still (S), walking (W) and running (R), four recordings each; frames with fewer than four antennas ($<0.1\%$) are discarded. \emph{802.11ac}~\cite{dataset_ac,sharp}: Nexmon CSI on an ASUS RT-AC86U monitor with four antennas; we use the same four activities in setup~1, recorded in four campaigns on different days (1a--1d). The 802.11ac CSI is reordered in frequency and the sign of subcarriers $-63$ to $122$ is inverted, as specified by the dataset authors.
 
 \begin{table}[t]
 \centering
-\caption{Dataset and processing parameters.}
+\caption{Datasets and processing parameters.}
 \label{tab:dataset}
+\setlength{\tabcolsep}{3pt}
 \resizebox{\columnwidth}{!}{%
-\begin{tabular}{@{}ll@{}}
+\begin{tabular}{@{}lll@{}}
 \toprule
-Standard / channel & IEEE 802.11ax, ch.~157, $f_c=5.785$~GHz \\
-Bandwidth / subcarriers & 80~MHz, RU1-996, $\Delta f=78.125$~kHz \\
-Receive antennas / streams & $A=4$ / 1 \\
-Frame interval & $\approx 7.5$~ms \\
-Activities $\times$ recordings & 4 (E, S, W, R) $\times$ 4 \\
-Frames per recording & 14\,776--15\,945 \\
-Frames used per recording & 12\,000 (first 300 discarded) \\
-Window / hop & 256 / 128 frames ($\approx1.9$~s / 0.96~s) \\
-Injected SNR $\rho$ & 20~dB (10 and 30~dB in Sec.~\ref{sec:res_notch}) \\
+ & 802.11ax & 802.11ac \\
+\midrule
+Tool / channel & AX-CSI, ch.~157 & Nexmon, ch.~42 \\
+Carrier / bandwidth & 5.785~GHz / 80~MHz & 5.21~GHz / 80~MHz \\
+Subcarriers (used) & 1024 (996), 78.125~kHz & 256 (242), 312.5~kHz \\
+RX antennas / streams & 4 / 1 & 4 / 1 \\
+Frame interval & 7.5~ms & 6~ms \\
+Recordings per activity & 4, same day & 4, different days \\
+Frames per recording & 14\,776--15\,945 & 19\,902--51\,859 \\
+\midrule
+Frames used & \multicolumn{2}{l}{12\,000 per recording, first 300 discarded} \\
+Window / hop & \multicolumn{2}{l}{256 / 128 frames} \\
+Injected SNR $\rho$ & \multicolumn{2}{l}{20~dB (10 and 30~dB in Sec.~\ref{sec:res_notch})} \\
 \bottomrule
 \end{tabular}}
 \end{table}
 
 \subsection{Obfuscation Emulation}
-Masks are applied to the measured CSI according to~\eqref{eq:obf}, and complex Gaussian noise is added after the mask at SNR $\rho$ relative to the mean channel power. The measured CSI already contains its own estimation noise, so it serves as the reference $H$. Adding noise after the mask is necessary: multiplying the measured CSI by a mask without new noise would make division exact and hide the notch effect. The same SNR is used for the clean condition, so all accuracies are comparable.
+Masks are applied to the measured CSI according to~\eqref{eq:obf}, and complex Gaussian noise is added after the mask at SNR $\rho$ relative to the mean channel power; without new noise, division would be exact and the notch effect would be hidden. The same SNR is used for the clean condition. Both datasets have one transmit antenna. For the countermeasure we emulate the second one with a cyclic shift of the receive antennas, $H_{a2}[k,f]=H_{(a+1)\bmod4}[k,f]$, which keeps the person and the motion but provides a different spatial path. These channels are more correlated than independent transmit antennas, which brings~\eqref{eq:mimo_ratio} closer to the rank-one case and is pessimistic for the defence.
 
-For the two-antenna countermeasure the dataset offers only one transmit antenna. We emulate the second one with a cyclic shift of the receive antennas of the same recording, $H_{a2}[k,f]=H_{(a+1)\bmod4}[k,f]$. This preserves the person, the activity and the motion while providing a different spatial path. The emulated channels are more correlated than independent transmit antennas would be, which makes~\eqref{eq:mimo_ratio} closer to the rank-one case and is therefore pessimistic for the defence.
+\subsection{Classifiers and Evaluation}
+The notch experiments use 2000 frames of recordings E1 and W1 (802.11ax), all 996 subcarriers and three mask realizations. For activity recognition on 802.11ax we keep every fourth subcarrier, and every second one for the countermeasure, so paired subcarriers are 156.25~kHz apart; on 802.11ac all 242 subcarriers are kept (312.5~kHz). Both spacings are far below the coherence bandwidth.
 
-\subsection{Features, Classifier and Evaluation}
-The notch experiments (Section~\ref{sec:res_notch}) use 2000 frames of recordings E1 and W1, all 996 subcarriers, and three mask realizations per configuration. The activity experiments keep every fourth data subcarrier (249 subcarriers). The countermeasure keeps every second one (498 subcarriers), so the paired subcarriers in~\eqref{eq:pair} are 156.25~kHz apart, still far below the coherence bandwidth.
+\emph{Random forest.} For each window, amplitude features are $|Y_a[k,f]|$ normalized per frame by its mean over subcarriers (to remove automatic gain control) and averaged over 32 groups of adjacent subcarriers; for each group and antenna we take the standard deviation over time and the relative power in seven Doppler bands with edges 0.3, 1, 2, 4, 8, 16, 32 and 66~Hz ($4\times32\times8=1024$ features). Ratio features apply the same statistics to $\log|R_{a0}|$ and to the unwrapped phase of $R_{a0}$, $a=1,2,3$ (1536 features). A random forest with 200 trees~\cite{breiman2001} classifies the windows.
 
-For each window we compute two feature sets. \emph{Amplitude features}: $|Y_a[k,f]|$ normalized per frame by its mean over subcarriers to remove automatic gain control, averaged over 32 groups of adjacent subcarriers. For each group and antenna we take the standard deviation over time and the power in seven Doppler bands with edges 0.3, 1, 2, 4, 8, 16, 32 and 66~Hz, normalized by the total power, giving $4\times32\times8=1024$ features. \emph{Ratio features}: the same statistics on $\log|R_{a0}|$ and on the unwrapped phase of $R_{a0}$ for $a=1,2,3$, giving 1536 features.
+\emph{CNN.} To test an attacker that learns its own features, a convolutional network takes the window as an image of 128 time steps (frames averaged in pairs) by 32 subcarrier groups: $\log|Y_a|$ for the four antennas (amplitude input), or $\log|R_{a0}|$ and $\angle R_{a0}$ for $a=1,2,3$ (ratio input). It has three convolutional layers (32, 64, 64 filters, batch normalization, ReLU, max pooling), global average pooling, dropout 0.3 and a linear output, trained for 30 epochs with AdamW and random time shifts.
 
-A random forest with 200 trees~\cite{breiman2001} classifies the windows. We use four-fold cross-validation by recording index: each fold trains on recordings 1--3 of every activity and tests on the remaining one, so no window of a test recording is seen in training. We report the mean and standard deviation over folds. The legitimate receiver uses either the classifier trained on clean CSI (\emph{clean-trained}) or one trained on its own de-obfuscated CSI (\emph{retrained}); the latter is always possible because the legitimate side knows the mask.
+Cross-validation is by recording: each of the four folds trains on three recordings of every activity and tests on the fourth, so no test window is seen in training. On 802.11ac the held-out recording is from a different day, which is a harder test. The legitimate receiver uses a classifier trained on clean CSI (\emph{clean-trained}) or on its own de-obfuscated CSI (\emph{retrained}), which is possible because it knows the mask.
 
 % ----------------------------------------------------------------------------
 \section{Results}
@@ -336,7 +341,7 @@ A random forest with 200 trees~\cite{breiman2001} classifies the windows. We use
 
 \subsection{The Notch Effect on Real CSI}
 \label{sec:res_notch}
-Fig.~\ref{fig:notch} plots the de-obfuscation error against the mask amplitude for the strong sinusoidal mask at 20~dB. The measured error follows~\eqref{eq:notch} over the whole range, from about $-25.5$~dB at $|O|\approx1.9$ to about $-4.7$~dB at $|O|\approx0.17$. \todo{confirm the two end values from results/notch\_results.csv or the figure data.}
+Fig.~\ref{fig:notch} plots the de-obfuscation error against the mask amplitude for the strong sinusoidal mask at 20~dB. The measured error follows~\eqref{eq:notch} over the whole range, from about $-25.5$~dB at $|O|\approx1.9$ to about $-4.7$~dB at $|O|\approx0.17$. \todo{confirm the two end values from results/notch\_results.csv or the figure data.} Averaged over subcarriers with $O_{\min}=0.1$, the strong sinusoidal mask costs about 5.5~dB with respect to an unmasked channel, the medium one 2~dB, the weak one 1~dB, and reflection masks at most 1.5~dB. LMMSE recovers 3~dB of the strong-mask loss at 10~dB SNR, 0.8~dB at 20~dB and nothing at 30~dB, as predicted by~\eqref{eq:lmmse_err}. Raising $O_{\min}$ from 0.1 to 0.3 improves the error of the strong sinusoidal mask from $-14.5$ to $-16.3$~dB while the distortion seen by an attacker, $D=\E|Y-H|^2/\E|H|^2$, changes only from $-6.6$ to $-6.8$~dB; $O_{\min}\approx0.3$ is therefore a good default.
 
 \begin{figure}[t]
 \centering
@@ -345,62 +350,39 @@ Fig.~\ref{fig:notch} plots the de-obfuscation error against the mask amplitude f
 \label{fig:notch}
 \end{figure}
 
-Fig.~\ref{fig:snr} shows the mean error versus SNR with $O_{\min}=0.1$. The strong sinusoidal mask costs about 5.5~dB with respect to an unmasked channel, the medium one about 2~dB and the weak one about 1~dB. Reflection masks cost at most 1.5~dB. LMMSE reduces the loss of the strong sinusoidal mask by about 3~dB at 10~dB SNR and 0.8~dB at 20~dB, and gives no gain at 30~dB, as predicted by~\eqref{eq:lmmse_err}.
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.82\textwidth]{fig1_deobf_nmse_vs_snr.png}
-\caption{De-obfuscation NMSE versus SNR for both mask families and three strengths ($O_{\min}=0.1$). Dotted: unmasked channel with the same noise.}
-\label{fig:snr}
-\end{figure*}
-
-Fig.~\ref{fig:tradeoff} relates de-obfuscation error to the distortion seen by an attacker, $D=\E|Y-H|^2/\E|H|^2$. For the strong sinusoidal mask, raising $O_{\min}$ from 0.1 to 0.3 improves the error from $-14.5$ to $-16.3$~dB while the distortion changes from $-6.6$ to $-6.8$~dB; $O_{\min}=0.5$ reaches $-17.6$~dB at $-7.2$~dB distortion. For the strong reflection mask, $O_{\min}=0.3$ gains 1~dB with no change in distortion. A minimum amplitude of about 0.3 is therefore a good default.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.95\columnwidth]{fig3_privacy_vs_fidelity.png}
-\caption{Privacy--fidelity trade-off at $\rho=20$~dB with division: distortion seen by the attacker versus de-obfuscation error, for three values of $O_{\min}$.}
-\label{fig:tradeoff}
-\end{figure}
-
 \subsection{Attackers Against Slow Masks}
-Table~\ref{tab:har_slow} and Fig.~\ref{fig:har_slow} report activity recognition with the slow masks of~\cite{raza2026thesis}. Clean CSI reaches 95.9\% with amplitude features and 89.7\% with ratio features. De-obfuscation restores sensing: the legitimate receiver reaches 93.8--95.8\%, and 94--96\% when retrained. The naive attacker A1 drops to 72.6--79.3\%, with strong masks giving the largest drop. However, the retrained attacker A2 recovers 87.6--93.7\%, and the ratio attacker A3 keeps 89.1--90.0\% for every mask, which equals its clean accuracy and confirms Proposition~\ref{prop:ratio}. The value of $O_{\min}$ has no significant effect on accuracy: the differences stay within the spread across folds.
+Table~\ref{tab:har_slow} reports activity recognition with the slow masks of~\cite{raza2026thesis} on both datasets. On 802.11ax, clean CSI reaches 95.9\% (89.7\% with ratio features). The legitimate receiver recovers 93.8--95.8\%. The naive attacker A1 drops to 72.6--79.3\%, but the retrained attacker A2 recovers 87.6--93.7\%, and the ratio attacker A3 keeps 89.1--90.0\% for every mask, its clean accuracy, as Proposition~\ref{prop:ratio} predicts. On 802.11ac, testing on an unseen day lowers the clean accuracy to 79.3\% (62.6\% with ratio features). The same pattern holds: the legitimate receiver stays within 3.4 points of clean (75.9--79.2\%), A1 falls to 53.3--60.1\%, A2 reaches 65.4--72.3\%, and A3 keeps 57.3--61.3\%, close to its clean accuracy. LMMSE and retraining change the legitimate accuracy by less than one point with slow masks, and $O_{\min}$ has no significant effect.
 
 \begin{table}[t]
 \centering
-\caption{Activity recognition accuracy (\%) with slow masks ($\alpha=0.025$, $\beta=0.0025$), $\rho=20$~dB, mean over four folds. Clean: 95.9 (amplitude), 89.7 (ratio). Chance: 25.}
+\caption{Accuracy (\%) with slow masks ($\alpha=0.025$, $\beta=0.0025$), $\rho=20$~dB, random forest, mean over four folds. Clean: 95.9 / 89.7 (802.11ax amplitude / ratio), 79.3 / 62.6 (802.11ac). Leg.: legitimate receiver, division. Chance: 25.}
 \label{tab:har_slow}
-\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabcolsep}{2.5pt}
 \resizebox{\columnwidth}{!}{%
-\begin{tabular}{@{}llccccc@{}}
+\begin{tabular}{@{}llcccccccc@{}}
 \toprule
-Mask & $O_{\min}$ & A1 & A2 & A3 & Leg.\ div. & Leg.\ LMMSE \\
+ & & \multicolumn{4}{c}{802.11ax (same day)} & \multicolumn{4}{c}{802.11ac (new day)} \\
+\cmidrule(lr){3-6}\cmidrule(l){7-10}
+Mask & $O_{\min}$ & A1 & A2 & A3 & Leg. & A1 & A2 & A3 & Leg. \\
 \midrule
-Sin., medium & 0.1 & 79.3 & 93.7 & 89.2 & 95.0 & 95.0 \\
-Sin., medium & 0.3 & 78.4 & 92.3 & 89.2 & 94.6 & 94.8 \\
-Sin., strong & 0.1 & 72.6 & 87.6 & 90.0 & 94.8 & 94.0 \\
-Sin., strong & 0.3 & 72.8 & 91.0 & 89.1 & 94.8 & 94.2 \\
-Ref., medium & 0.1 & 79.1 & 91.0 & 89.6 & 93.8 & 94.0 \\
-Ref., medium & 0.3 & 77.8 & 92.4 & 89.7 & 95.8 & 95.7 \\
-Ref., strong & 0.1 & 73.4 & 92.4 & 89.1 & 94.2 & 94.1 \\
-Ref., strong & 0.3 & 72.9 & 89.0 & 89.3 & 94.3 & 94.3 \\
+Sin., med. & 0.1 & 79.3 & 93.7 & 89.2 & 95.0 & 56.9 & 72.3 & 59.1 & 79.2 \\
+Sin., med. & 0.3 & 78.4 & 92.3 & 89.2 & 94.6 & 55.3 & 70.0 & 61.1 & 78.7 \\
+Sin., strong & 0.1 & 72.6 & 87.6 & 90.0 & 94.8 & 53.3 & 67.3 & 59.6 & 75.9 \\
+Sin., strong & 0.3 & 72.8 & 91.0 & 89.1 & 94.8 & 56.1 & 67.1 & 57.3 & 77.8 \\
+Ref., med. & 0.1 & 79.1 & 91.0 & 89.6 & 93.8 & 55.5 & 67.5 & 59.6 & 77.8 \\
+Ref., med. & 0.3 & 77.8 & 92.4 & 89.7 & 95.8 & 60.1 & 69.8 & 60.7 & 76.8 \\
+Ref., strong & 0.1 & 73.4 & 92.4 & 89.1 & 94.2 & 57.6 & 67.3 & 61.3 & 78.3 \\
+Ref., strong & 0.3 & 72.9 & 89.0 & 89.3 & 94.3 & 55.5 & 65.4 & 60.2 & 77.6 \\
 \bottomrule
 \end{tabular}}
 \end{table}
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.95\textwidth]{fig4_har_accuracy.png}
-\caption{Attackers versus legitimate receiver with slow masks, $\rho=20$~dB. Error bars: standard deviation over four folds.}
-\label{fig:har_slow}
-\end{figure*}
-
 \subsection{Effect of Mask Speed}
-Table~\ref{tab:speed} varies the mask speed for strong masks with $O_{\min}=0.3$. With the thesis step $\alpha=0.025$, a faster smoothing $\beta$ lowers A1 from 73.6--77.9\% to 61.3--66.8\% and A2 from 92.0--93.1\% to 82.3--86.5\%, while the retrained legitimate receiver stays at 94.5--95.6\% (Fig.~\ref{fig:speed}). With a larger step $\alpha=0.5$, the naive attacker falls to chance (27.1--33.0\%). These fast masks reduce the clean-trained legitimate receiver to 77.6--91.2\%, and LMMSE is worse than division in every case (76.0--87.4\%), as anticipated in Remark~\ref{rem:lmmse}. A legitimate receiver retrained on de-obfuscated CSI recovers 94.1--95.5\% (Fig.~\ref{fig:fast}). Neither speed affects A3, which stays at 88.2--89.8\%.
+Table~\ref{tab:speed} varies the mask speed on 802.11ax for strong masks with $O_{\min}=0.3$. With $\alpha=0.025$, a faster smoothing $\beta$ lowers A1 from 73.6--77.9\% to 61.3--66.8\% and A2 from 92.0--93.1\% to 82.3--86.5\%, while the retrained legitimate receiver stays at 94.5--95.6\%. With $\alpha=0.5$ the naive attacker falls to chance (27.1--33.0\%). These fast masks reduce the clean-trained legitimate receiver to 77.6--91.2\%, and LMMSE is worse than division in every case (76.0--87.4\%), as anticipated in Remark~\ref{rem:lmmse}; a legitimate receiver retrained on de-obfuscated CSI recovers 94.1--95.5\%. No mask speed affects A3 (88.2--89.8\%).
 
 \begin{table}[t]
 \centering
-\caption{Effect of mask speed: accuracy (\%) for strong masks, $O_{\min}=0.3$, $\rho=20$~dB. Leg.: legitimate receiver, clean-trained with division and retrained.}
+\caption{Effect of mask speed on 802.11ax: accuracy (\%) for strong masks, $O_{\min}=0.3$, $\rho=20$~dB. Leg.: legitimate receiver, clean-trained with division and retrained.}
 \label{tab:speed}
 \setlength{\tabcolsep}{3pt}
 \resizebox{\columnwidth}{!}{%
@@ -423,22 +405,8 @@ Ref. & 0.5 & 0.5 & 27.1 & 78.0 & 89.3 & 80.2 & 94.1 \\
 \end{tabular}}
 \end{table}
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.85\textwidth]{fig4_har_accuracy_beta.png}
-\caption{Effect of the smoothing factor $\beta$ with the thesis step $\alpha=0.025$ (strong masks, $O_{\min}=0.3$, $\rho=20$~dB).}
-\label{fig:speed}
-\end{figure*}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{fig4_har_accuracy_fast.png}
-\caption{Fast masks ($\alpha=0.5$, strong, $O_{\min}=0.3$, $\rho=20$~dB): the naive attacker falls to chance, and a retrained legitimate receiver recovers the clean accuracy.}
-\label{fig:fast}
-\end{figure}
-
 \subsection{Two-Antenna Secret Precoding}
-Fig.~\ref{fig:cond} shows the measured noise amplification $G$. The orthogonal codes give $G=1$ for every subcarrier pair. The random codes follow~\eqref{eq:ccdf}: 20\% of the pairs exceed 10~dB, 6\% exceed 20~dB and 0.6\% exceed 40~dB.
+Fig.~\ref{fig:cond} shows the measured noise amplification $G$. Orthogonal codes give $G=1$ for every subcarrier pair, while random codes follow~\eqref{eq:ccdf}: 20\% of the pairs exceed 10~dB, 6\% exceed 20~dB and 0.6\% exceed 40~dB.
 
 \begin{figure}[t]
 \centering
@@ -447,11 +415,11 @@ Fig.~\ref{fig:cond} shows the measured noise amplification $G$. The orthogonal c
 \label{fig:cond}
 \end{figure}
 
-Table~\ref{tab:mimo} and Fig.~\ref{fig:mimo} compare four designs; the clean accuracy in this experiment is 96.5\%. The single-antenna fast mask stops A1 (26.6\%) but not the ratio attacker (88.6\%). Orthogonal precoding alone halves the accuracy of A3, from 88.6\% to 47.4\%, while the retrained legitimate receiver keeps 95.5\%; it does not hide amplitude, because orthogonal codes preserve the total power of each subcarrier pair, and A2 reaches 91.6\%. Random codes make legitimate sensing unusable (25.7--45.7\%), as Proposition~\ref{prop:random} predicts. The combination of orthogonal precoding and a fast mask holds A1 at chance (25.2\%), A3 at 45.2\% and A2 at 66.2\%, while the retrained legitimate receiver reaches 94.1\%, 2.4 points below clean. The retrained ratio attacker A4 still reaches 77.6--81.8\% with precoding, against 89.0\% with the mask alone.
+Table~\ref{tab:mimo} compares four designs. On 802.11ax (clean 96.5\%), the single-antenna fast mask stops A1 (26.6\%) but not the ratio attacker (88.6\%). Orthogonal precoding alone halves the accuracy of A3 (47.4\%) while the retrained legitimate receiver keeps 95.5\%, but it does not hide amplitude, because orthogonal codes preserve the power of each subcarrier pair (A2: 91.6\%). Random codes make legitimate sensing unusable (25.7--45.7\%), as Proposition~\ref{prop:random} predicts. Orthogonal precoding with a fast mask holds A1 at chance (25.2\%), A3 at 45.2\% and A2 at 66.2\%, while the retrained legitimate receiver reaches 94.1\%, 2.4 points below clean. The retrained ratio attacker A4 still reaches 77.6--81.8\% with precoding, against 89.0\% with the mask alone. On 802.11ac, tested on a new day (clean 78.9\%), the countermeasure is more effective. The fast mask alone again stops A1 (25.5\%) but leaves the ratio attackers at 58.2\% (A3) and 62.4\% (A4), close to the clean ratio accuracy. Orthogonal precoding with a fast mask brings A1 to 25.6\%, A3 to 30.9\% and A4 to 39.9\%, and A2 to 47.2\%, while the retrained legitimate receiver reaches 77.2\%, 1.7 points below clean. Random codes again fail for the legitimate receiver (25.3--37.0\%). The retrained ratio attacker, which reached 81.3\% on 802.11ax, falls to 39.9\% when it must generalize to a new day: what it learns from precoded ratios on one day does not transfer to another, whereas the legitimate receiver removes the precoder and works on the channel itself.
 
 \begin{table}[t]
 \centering
-\caption{Two-antenna countermeasure: accuracy (\%), $\rho=20$~dB. Clean: 96.5. Fast mask: reflection, strong, $O_{\min}=0.3$, $\alpha=\beta=0.5$.}
+\caption{Two-antenna countermeasure: accuracy (\%), $\rho=20$~dB, random forest. Fast mask: reflection, strong, $O_{\min}=0.3$, $\alpha=\beta=0.5$. Clean: 96.5 (802.11ax), 78.9 (802.11ac).}
 \label{tab:mimo}
 \setlength{\tabcolsep}{3pt}
 \resizebox{\columnwidth}{!}{%
@@ -459,43 +427,62 @@ Table~\ref{tab:mimo} and Fig.~\ref{fig:mimo} compare four designs; the clean acc
 \toprule
 Design & A1 & A2 & A3 & A4 & Leg. & Leg.\ retr. \\
 \midrule
+\multicolumn{7}{@{}l}{\emph{802.11ax (same day)}} \\
 Fast mask (1 TX) & 26.6 & 79.8 & 88.6 & 89.0 & 86.1 & 95.0 \\
 Orthogonal (2 TX) & 59.9 & 91.6 & 47.4 & 77.6 & 76.2 & 95.5 \\
 Random (2 TX) & 54.5 & 90.6 & 42.9 & 81.8 & 25.7 & 45.7 \\
 Orth.\ + fast mask & \textbf{25.2} & \textbf{66.2} & 45.2 & 81.3 & 68.1 & \textbf{94.1} \\
+\midrule
+\multicolumn{7}{@{}l}{\emph{802.11ac (new day)}} \\
+Fast mask (1 TX) & 25.5 & 46.3 & 58.2 & 62.4 & 66.3 & 78.4 \\
+Orthogonal (2 TX) & 48.9 & 61.0 & 30.0 & 37.4 & 64.1 & 77.3 \\
+Random (2 TX) & 31.0 & 52.0 & 28.1 & 37.4 & 25.3 & 37.0 \\
+Orth.\ + fast mask & \textbf{25.6} & \textbf{47.2} & \textbf{30.9} & \textbf{39.9} & 56.8 & \textbf{77.2} \\
 \bottomrule
 \end{tabular}}
 \end{table}
 
-\begin{figure*}[t]
+\subsection{Deep-Learning Attacker}
+Table~\ref{tab:cnn} repeats the main defences with the CNN classifier for every attacker and for the legitimate receiver. \todo{describe once run\_cnn\_attacker.py has finished: does the CNN beat the random forest, and does the countermeasure still hold?}
+
+\begin{table}[t]
 \centering
-\includegraphics[width=0.9\textwidth]{fig5_mimo_countermeasure.png}
-\caption{Two-antenna secret precoding against all attackers, $\rho=20$~dB. The combined design holds non-adaptive attackers near chance while the retrained legitimate receiver stays within 2.4 points of clean.}
-\label{fig:mimo}
-\end{figure*}
+\caption{CNN attacker on 802.11ac (new day): accuracy (\%), $\rho=20$~dB, mean over four folds. C-A$i$: CNN version of attacker A$i$. Clean: \todo{x} (amplitude), \todo{x} (ratio).}
+\label{tab:cnn}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Defence & C-A1 & C-A2 & C-A3 & C-A4 & Leg. & Leg.\ retr. \\
+\midrule
+Slow mask (1 TX) & -- & -- & -- & -- & -- & -- \\
+Orth.\ + fast mask & -- & -- & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}}
+\end{table}
 
 % ----------------------------------------------------------------------------
 \section{Discussion and Limitations}
 \label{sec:discussion}
 
-\textbf{Design guidelines.} The results lead to four guidelines. Constrain the mask amplitude, with $O_{\min}\approx0.3$, to bound the notch loss. Make the mask change at least as fast as the frame rate when the threat is activity recognition. Retrain the legitimate classifier on de-obfuscated CSI, and prefer division to LMMSE with fast masks. Use at least two transmit antennas with well-conditioned secret codes against multi-antenna attackers.
+\textbf{Design guidelines.} Constrain the mask amplitude, with $O_{\min}\approx0.3$, to bound the notch loss. Make the mask change at least as fast as the frame rate when the threat is activity recognition. Retrain the legitimate classifier on de-obfuscated CSI, and prefer division to LMMSE with fast masks. Use at least two transmit antennas with well-conditioned secret codes against multi-antenna attackers.
 
-\textbf{Adaptive attackers.} An attacker that collects labelled obfuscated data in the target environment still reaches 66--81\%. This attacker is strong, because it needs ground truth about the activities of the people it wants to monitor, but the result shows that transmitter-side obfuscation alone does not give provable privacy. The persistent accuracy of A4 suggests that the CSI ratio keeps part of the motion information even when $\gamma[k,f]$ is random, for instance in the statistics of the ratio over a window. Codes designed to whiten these statistics, or more transmit antennas, are natural next steps.
+\textbf{Adaptive attackers.} An attacker with labelled obfuscated data from the target environment remains the strongest. It needs ground truth about the activities of the people it wants to monitor, and our results show that it must also collect it close in time: against the full countermeasure, the retrained ratio attacker drops from 81.3\% when trained and tested on the same day (802.11ax) to 39.9\% on a new day (802.11ac), while the legitimate receiver loses only 1.7 points. Transmitter-side obfuscation therefore does not give provable privacy, but it forces an attacker to label fresh data in the target environment. The persistent accuracy of A4 suggests that the CSI ratio keeps part of the motion information even when $\gamma[k,f]$ is random, for instance in its statistics over a window; codes that whiten these statistics, or more transmit antennas, are natural next steps.
 
-\textbf{Experimental scope.} The dataset contains one person in one environment, and the second transmit antenna is emulated. The attackers use hand-crafted features and a random forest; deep models such as SHARP~\cite{sharp} may be stronger attackers and stronger legitimate receivers. The 802.11ac dataset of the same authors, with several people and environments, would test generalization and person identification. Finally, real two-antenna transmissions are needed to confirm the countermeasure with independent channels and hardware impairments.
+\textbf{Experimental scope.} Both datasets contain one person, and the second transmit antenna is emulated. Real two-antenna transmissions are needed to confirm the countermeasure with independent channels and hardware impairments, and multi-person data would test person identification as an attack goal.
 
 % ----------------------------------------------------------------------------
 \section{Conclusion}
 \label{sec:conclusion}
 
-We analyzed transmitter-side CSI obfuscation on public IEEE~802.11ax data. The de-obfuscation error follows $1/(\rho|O|^2)$, which explains the notch failures of earlier work and shows that a minimum mask amplitude of about 0.3 bounds the loss with negligible privacy cost. De-obfuscation restores sensing, but slow masks offer little protection against attackers that retrain, and no single-stream mask survives the CSI ratio of a two-antenna attacker. Fast masks and a retrained legitimate receiver push naive attackers to chance with a loss of 1--2 points. Two-antenna secret precoding with orthogonal codes, recovered on pairs of subcarriers, removes the CSI-ratio vulnerability for non-adaptive attackers; random codes fail because their mean noise amplification is infinite. Attackers trained on labelled obfuscated data remain the main open problem.
+We analyzed transmitter-side CSI obfuscation on public IEEE~802.11ax and 802.11ac data. The de-obfuscation error follows $1/(\rho|O|^2)$, which explains the notch failures of earlier work and shows that a minimum mask amplitude of about 0.3 bounds the loss with negligible privacy cost. De-obfuscation restores sensing, also on a day not seen in training, but slow masks offer little protection against attackers that retrain, and no single-stream mask survives the CSI ratio of a two-antenna attacker. Fast masks and a retrained legitimate receiver push naive attackers to chance with a loss of 1--2 points. Two-antenna secret precoding with orthogonal codes, recovered on pairs of subcarriers, removes the CSI-ratio vulnerability for non-adaptive attackers and, across days, holds even retrained attackers to 25--47\% with a 1.7-point loss for the legitimate receiver; random codes fail because their mean noise amplification is infinite. Attackers trained on labelled obfuscated data from the same day remain the main open problem.
 
 % ----------------------------------------------------------------------------
 \section*{Code Availability}
-The code that generates the masks, the attacks, the countermeasure and every figure and table of this paper is available at \todo{GitHub or Zenodo link}. The CSI data are the public dataset of~\cite{dataset_ax}.
+The code that generates the masks, the attacks, the countermeasure and every figure and table of this paper is available at \todo{GitHub or Zenodo link}. The CSI data are the public datasets of~\cite{dataset_ax,dataset_ac}.
 
 \section*{Acknowledgment}
-The author thanks F.~Meneghello and co-authors for making the IEEE~802.11ax CSI dataset publicly available. \todo{add funding or other acknowledgments if any.}
+The author thanks F.~Meneghello and co-authors for making the IEEE~802.11ax and 802.11ac CSI datasets publicly available. \todo{add funding or other acknowledgments if any.}
 
 The generative AI system Claude (Anthropic) was used in preparing this work: to help write the Python simulation and plotting code, and to draft and edit the text of all sections. The author designed the study, checked all derivations, ran the experiments, verified every reported number against the code outputs, and takes full responsibility for the content of the article.
 
@@ -517,6 +504,9 @@ F.~Meneghello, C.~Chen, C.~Cordeiro, and F.~Restuccia, ``Toward integrated sensi
 
 \bibitem{dataset_ax}
 F.~Meneghello, C.~Chen, C.~Cordeiro, and F.~Restuccia, ``IEEE 802.11ax CSI dataset for human activity recognition,'' IEEE Dataport, 2023, doi: 10.21227/7bd6-xs14.
+
+\bibitem{dataset_ac}
+F.~Meneghello, N.~Dal~Fabbro, D.~Garlisi, I.~Tinnirello, and M.~Rossi, ``A CSI dataset for wireless human sensing on 80~MHz Wi-Fi channels,'' \emph{IEEE Commun. Mag.}, 2023, dataset: IEEE Dataport, doi: 10.21227/xbhv-f125. % TODO verify volume and pages
 
 \bibitem{axcsi}
 F.~Gringoli, M.~Cominelli, A.~Blanco, and J.~Widmer, ``AX-CSI: Enabling CSI extraction on commercial 802.11ax Wi-Fi platforms,'' in \emph{Proc. ACM WiNTECH}, 2021, pp.~46--53. % TODO verify pages
